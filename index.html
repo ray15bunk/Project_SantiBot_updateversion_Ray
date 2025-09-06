@@ -1,0 +1,196 @@
+<!DOCTYPE html> <!-- מגדיר שהמסמך הוא HTML5 -->
+<html lang="he" dir="rtl"> <!-- השפה היא עברית וכיוון הטקסט מימין לשמאל -->
+
+<head>
+    <meta charset="UTF-8"> <!-- קידוד הטקסט והאותיות בעברית -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- הופך את האתר לרספונסיבי למובייל וטאבלט -->
+    <title>Project_Santi-Bot</title> <!-- שם הדף שיופיע בכרטיסייה -->
+    <style>
+        /* ========= עיצוב גוף הדף ========= */
+        body {
+            background-color: #212121; /* צבע רקע כהה לעמוד */
+            color: #e0e0e0; /* צבע טקסט כללי */
+            font-family: Arial, sans-serif; /* גופן כללי */
+            margin: 0; /* ביטול רווח חיצוני אוטומטי של הדף */
+            padding: 20px; /* רווח פנימי סביב הדף */
+            direction: rtl; /* כיוון טקסט מימין לשמאל */
+            text-align: right; /* יישור טקסט לימין */
+            display: flex; /* שימוש בפלקסבוקס למרכז התוכן */
+            justify-content: center; /* ממרכז את התוכן אופקית */
+            align-items: center; /* ממרכז את התוכן אנכית */
+            min-height: 100vh; /* גובה מינימלי של כל הדף */
+        }
+
+        /* ========= מיכל תוכן ראשי ========= */
+        .content-container {
+            background-color: #303030; /* צבע רקע כהה יותר מהמיקום החיצוני */
+            padding: 30px; /* רווח פנימי בתוך המיכל */
+            border-radius: 10px; /* פינות מעוגלות למיכל */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); /* צל עדין מסביב למיכל */
+            max-width: 800px; /* רוחב מקסימלי */
+            width: 100%; /* רוחב גמיש */
+            text-align: center; /* יישור טקסט למרכז בתוך המיכל */
+        }
+
+        /* ========= כותרת עמוד ========= */
+        .page-title {
+            color: #ffffff; /* צבע לבן לכותרת */
+            font-size: 2.5rem; /* גודל טקסט גדול לכותרת */
+        }
+
+        /* ========= פסקאות ========= */
+        p {
+            font-size: 1.2rem; /* גודל טקסט לפסקאות */
+            line-height: 1.5; /* גובה שורה לקריאה נוחה */
+        }
+
+        /* ========= מיכל סרטון עם "רווח פנימי" ========= */
+        .video-section {
+            position: relative; /* מאפשר מיקום יחסי לאובייקטים פנימיים */
+            width: 100%; /* רוחב מלא */
+            max-width: 600px; /* רוחב מקסימלי */
+            margin: 20px auto; /* רווחים סביב הסרטון ומרכז */
+            padding: 10px; /* רווח פנימי שיוצר "מסגרת טבעית" */
+            background-color: #212121; /* צבע הרקע שמופיע ברווח */
+            box-sizing: border-box; /* כולל את ה-padding בגודל הכולל */
+            height: 340px; /* גובה מספיק גדול להצגת התמונה */
+        }
+
+        /* ========= תמונות מקדימות ========= */
+        .video-section img {
+            position: absolute; /* הצבה בתוך המיכל */
+            top: 0; /* קצה עליון */
+            left: 0; /* קצה שמאל */
+            width: 100%; /* התמונה ממלאת את המיכל הפנימי */
+            height: 100%; /* התמונה ממלאת את המיכל הפנימי */
+            object-fit: contain; /* שמירה על פרופורציות התמונה */
+            cursor: pointer; /* מצביע עכבר משתנה ליד */
+            transition: transform 0.3s ease; /* אפקט מעבר חלק בהגדלה */
+            border-radius: 8px; /* פינות מעוגלות */
+            border: 3px solid #007bff; /* מסגרת כחולה אחידה */
+        }
+
+        /* ========= אפקט ריחוף על התמונה ========= */
+        .video-section img:hover {
+            transform: scale(1.02); /* הגדלה עדינה במעבר עכבר */
+        }
+
+        /* ========= נגן וידאו ========= */
+        .video-player {
+            position: absolute; /* הצבה יחסית למיכל */
+            top: 0; /* קצה עליון */
+            left: 0; /* קצה שמאל */
+            width: 100%; /* רוחב מלא */
+            height: 100%; /* גובה מלא */
+            border-radius: 8px; /* פינות מעוגלות */
+            display: none; /* מוסתר בהתחלה */
+            opacity: 0; /* שקיפות להתחלת האנימציה */
+            transition: opacity 0.3s ease; /* אנימציה חלקה לשינוי שקיפות */
+            border: 3px solid #007bff; /* מסגרת אחידה */
+            background-color: #000; /* רקע שחור בזמן טעינה */
+        }
+
+        /* ========= הצגת נגן עם אנימציה ========= */
+        .video-player.show {
+            display: block; /* מציג את הנגן */
+            opacity: 1; /* שקיפות מלאה */
+        }
+
+        /* ========= iframe של הסרטון ========= */
+        .video-player iframe {
+            width: 100%; /* רוחב מלא */
+            height: 100%; /* גובה מלא */
+            border-radius: 5px; /* פינות מעט מעוגלות */
+        }
+
+    </style>
+</head>
+
+<body>
+    
+    <main class="content-container">
+        <h1 class="page-title">רובה מגנטי</h1> <!-- כותרת פרויקט ראשון -->
+        <p>לחצו על התמונה כדי לצפות בסרטון.</p> <!-- הוראות למשתמש -->
+
+        <!-- סרטון ראשון -->
+        <div class="video-section">
+            <img id="thumbnail1" src="Picture1.png" alt="Magnetic gun schematic"> <!-- תמונה מקדימה -->
+            <div id="video-player1" class="video-player"> <!-- מיכל נגן -->
+                <iframe id="youtube-video1" src="" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe> <!-- iframe של הסרטון -->
+            </div>
+        </div>
+
+        <h1 class="page-title">מיני ראדאר</h1> <!-- כותרת פרויקט שני -->
+        <p>לחצו על התמונה כדי לצפות בסרטון.</p> <!-- הוראות למשתמש -->
+
+        <!-- סרטון שני -->
+        <div class="video-section">
+            <img id="thumbnail2" src="Picture2.png" alt="Mini Radar Project"> <!-- תמונה מקדימה -->
+            <div id="video-player2" class="video-player"> <!-- מיכל נגן -->
+                <iframe id="youtube-video2" src="" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe> <!-- iframe של הסרטון -->
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ********** סרטון ראשון **********
+        const thumbnail1 = document.getElementById('thumbnail1'); // לוכד את התמונה הראשונה
+        const videoPlayer1 = document.getElementById('video-player1'); // לוכד את מיכל הנגן הראשון
+        const youtubeVideo1 = document.getElementById('youtube-video1'); // לוכד את ה-iframe של הסרטון הראשון
+
+        // פתיחת הסרטון הראשון בלחיצה על התמונה
+        thumbnail1.addEventListener('click', (event) => {
+            event.stopPropagation(); // מונע לחיצה להתפשט לאירועים אחרים
+            youtubeVideo1.src = 'https://www.youtube.com/embed/5IMt-HXeCIk?autoplay=1&rel=0'; // קישור לסרטון עם autoplay
+            thumbnail1.style.display = 'none'; // מסתיר את התמונה
+            videoPlayer1.classList.add('show'); // מציג את הנגן עם אנימציה חלקה
+        });
+
+        // פונקציה לסגירת הסרטון הראשון
+        function closeVideo1() {
+            youtubeVideo1.src = ''; // מנקה את ה-src (עוצר את הסרטון)
+            videoPlayer1.classList.remove('show'); // מסיר את המחלקה להצגה
+            setTimeout(() => { thumbnail1.style.display = 'block'; }, 300); // מציג מחדש את התמונה אחרי האנימציה
+        }
+
+        // ********** סרטון שני **********
+        const thumbnail2 = document.getElementById('thumbnail2'); // לוכד את התמונה השנייה
+        const videoPlayer2 = document.getElementById('video-player2'); // לוכד את מיכל הנגן השני
+        const youtubeVideo2 = document.getElementById('youtube-video2'); // לוכד את ה-iframe של הסרטון השני
+
+        // פתיחת הסרטון השני בלחיצה על התמונה
+        thumbnail2.addEventListener('click', (event) => {
+            event.stopPropagation();
+            youtubeVideo2.src = 'https://www.youtube.com/embed/AX_EGM7YeKQ?autoplay=1&rel=0'; // קישור לסרטון השני
+            thumbnail2.style.display = 'none';
+            videoPlayer2.classList.add('show');
+        });
+
+        // פונקציה לסגירת הסרטון השני
+        function closeVideo2() {
+            youtubeVideo2.src = '';
+            videoPlayer2.classList.remove('show');
+            setTimeout(() => { thumbnail2.style.display = 'block'; }, 300);
+        }
+
+        // ********** סגירת סרטונים בלחיצה מחוץ **********
+        document.body.addEventListener('click', (event) => {
+            // אם הסרטון הראשון פתוח והלחיצה מחוץ אליו
+            if (videoPlayer1.classList.contains('show') && !videoPlayer1.contains(event.target) && !thumbnail1.contains(event.target)) {
+                closeVideo1();
+            }
+            // אם הסרטון השני פתוח והלחיצה מחוץ אליו
+            if (videoPlayer2.classList.contains('show') && !videoPlayer2.contains(event.target) && !thumbnail2.contains(event.target)) {
+                closeVideo2();
+            }
+        });
+    </script>
+
+</body>
+</html>
